@@ -51,3 +51,19 @@ $aktivno = 'vijesti';
 
     <?php require __DIR__ . '/dijelovi/stranicenje.php'; ?>
 <?php endif; ?>
+
+<?php // Predložak kartice za js/vijesti.js, koji filtar i straničenje učitava preko API-ja. Mora biti isti kao kartica iznad. ?>
+<template id="predlozak-vijesti" data-api="api.php/v1/vijesti" data-po-stranici="<?= e(VIJESTI_PO_STRANICI) ?>">
+    <article class="vijest-kartica">
+        <img class="vijest-kartica__slika" src="" alt="" loading="lazy">
+        <p><span class="oznaka oznaka--kategorija"></span></p>
+        <h2 class="vijest-kartica__naslov"><a href=""></a></h2>
+        <p class="vijest-kartica__podaci">
+            <span class="vijest-kartica__mjesto"></span>
+            &middot;
+            <time datetime=""></time>
+        </p>
+        <p class="vijest-kartica__sazetak"></p>
+    </article>
+</template>
+<script src="js/vijesti.js" defer></script>
