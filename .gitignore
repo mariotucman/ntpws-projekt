@@ -19,3 +19,6 @@
 # Rezultati i izvještaj Playwright testova (npm test)
 /test-results/
 /playwright-report/
+
+# Lozinka testnih računa za Playwright testove (u repozitoriju se nalazi predložak .env.primjer)
+/.env
