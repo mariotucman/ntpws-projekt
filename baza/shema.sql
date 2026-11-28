@@ -24,7 +24,6 @@ DROP TABLE IF EXISTS slike;
 DROP TABLE IF EXISTS kategorije;
 DROP TABLE IF EXISTS korisnici;
 DROP TABLE IF EXISTS uloge;
-DROP TABLE IF EXISTS naselja;
 DROP TABLE IF EXISTS gradovi_opcine;
 DROP TABLE IF EXISTS zupanije;
 
@@ -89,20 +88,6 @@ CREATE TABLE gradovi_opcine (
     CONSTRAINT fk_gradovi_opcine_zupanija FOREIGN KEY (zupanija_id) REFERENCES zupanije (id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT ck_gradovi_opcine_lat CHECK (lat BETWEEN -90 AND 90),
     CONSTRAINT ck_gradovi_opcine_lng CHECK (lng BETWEEN -180 AND 180)
-);
-
--- Tablica naselja
--- Sva naselja iz popisa stanovništva (podaci su u baza/teritorij.sql).
--- Isti grad/općina ne može imati dva naselja istog naziva, a istoimena naselja u različitim općinama su dopuštena.
--- Grad/općina se ne može obrisati dok ima naselja.
-CREATE TABLE naselja (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    grad_opcina_id SMALLINT UNSIGNED NOT NULL,
-    naziv VARCHAR(150) NOT NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_naselja_grad_opcina_naziv (grad_opcina_id, naziv),
-    KEY ix_naselja_naziv (naziv),
-    CONSTRAINT fk_naselja_grad_opcina FOREIGN KEY (grad_opcina_id) REFERENCES gradovi_opcine (id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- Tablica kategorije
