@@ -15,3 +15,7 @@
 
 # Prenesene slike (stvaraju se kroz aplikaciju)
 /prijenosi/
+
+# Rezultati i izvještaj Playwright testova (npm test)
+/test-results/
+/playwright-report/
