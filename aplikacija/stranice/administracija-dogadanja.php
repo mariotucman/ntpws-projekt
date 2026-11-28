@@ -373,6 +373,33 @@ function stranica_admin_dogadanje()
 }
 
 
+// Briše događanje i njegovu sliku (koristi ga i API)
+function obrisi_dogadanje_sa_slikom($dogadanje)
+{
+    $slika = $dogadanje['slika_id'] !== null ? slika_po_id($dogadanje['slika_id']) : null;
+
+    // Događanje i podaci o njegovoj slici brišu se zajedno ili se ne briše ništa
+    mysqli_begin_transaction(db());
+
+    try {
+        dogadanje_obrisi($dogadanje['id']);
+
+        if ($slika !== null) {
+            slika_obrisi($slika['id']);
+        }
+
+        mysqli_commit(db());
+    } catch (Throwable $greska) {
+        mysqli_rollback(db());
+        throw $greska;
+    }
+
+    // Datoteka slike briše se tek kad je brisanje u bazi uspjelo
+    if ($slika !== null) {
+        obrisi_datoteku_slike($slika['datoteka']);
+    }
+}
+
 // Brisanje događanja uz potvrdu, zajedno s njegovom slikom
 function stranica_admin_dogadanje_obrisi()
 {
@@ -386,28 +413,7 @@ function stranica_admin_dogadanje_obrisi()
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $slika = $dogadanje['slika_id'] !== null ? slika_po_id($dogadanje['slika_id']) : null;
-
-        // Događanje i podaci o njegovoj slici brišu se zajedno ili se ne briše ništa
-        mysqli_begin_transaction(db());
-
-        try {
-            dogadanje_obrisi($dogadanje['id']);
-
-            if ($slika !== null) {
-                slika_obrisi($slika['id']);
-            }
-
-            mysqli_commit(db());
-        } catch (Throwable $greska) {
-            mysqli_rollback(db());
-            throw $greska;
-        }
-
-        // Datoteka slike briše se tek kad je brisanje u bazi uspjelo
-        if ($slika !== null) {
-            obrisi_datoteku_slike($slika['datoteka']);
-        }
+        obrisi_dogadanje_sa_slikom($dogadanje);
 
         postavi_poruku('uspjeh', 'Događanje „' . $dogadanje['naziv'] . '” je obrisano.');
         preusmjeri('index.php?stranica=admin-dogadanja');

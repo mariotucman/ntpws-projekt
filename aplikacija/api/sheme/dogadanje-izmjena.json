@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://mjestopis.test/api/sheme/dogadanje-izmjena.json",
+    "title": "Izmjena događanja",
+    "description": "Tijelo zahtjeva PATCH /v1/dogadanja/{id}. Šalju se samo polja koja se mijenjaju, a pravila za svako polje ista su kao kod novog događanja.",
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "properties": {
+        "naziv": { "$ref": "dogadanje-novo.json#/properties/naziv" },
+        "vrsta_id": { "$ref": "dogadanje-novo.json#/properties/vrsta_id" },
+        "grad_opcina_id": { "$ref": "dogadanje-novo.json#/properties/grad_opcina_id" },
+        "lokacija_id": { "$ref": "dogadanje-novo.json#/properties/lokacija_id" },
+        "adresa": { "$ref": "dogadanje-novo.json#/properties/adresa" },
+        "opis": { "$ref": "dogadanje-novo.json#/properties/opis" },
+        "pocetak": { "$ref": "dogadanje-novo.json#/properties/pocetak" },
+        "zavrsetak": { "$ref": "dogadanje-novo.json#/properties/zavrsetak" },
+        "cijena": { "$ref": "dogadanje-novo.json#/properties/cijena" },
+        "na_otvorenom": { "$ref": "dogadanje-novo.json#/properties/na_otvorenom" },
+        "objavljeno": { "$ref": "dogadanje-novo.json#/properties/objavljeno" },
+        "istaknuto": { "$ref": "dogadanje-novo.json#/properties/istaknuto" }
+    }
+}

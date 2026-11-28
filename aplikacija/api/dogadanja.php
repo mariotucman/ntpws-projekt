@@ -111,3 +111,126 @@ function api_dogadanje_detalj($id)
 
     api_odgovor(api_dogadanje($dogadanje, true, true));
 }
+
+// Datum i vrijeme iz tijela (RFC 3339, već provjereno shemom) u lokalnom vremenu za bazu, ili null
+function api_datum_vrijeme_u_bazu($vrijednost)
+{
+    return $vrijednost === null ? null : date('Y-m-d H:i:s', strtotime($vrijednost));
+}
+
+// Adresa iz tijela: prazna ili null znači bez adrese
+function api_adresa_dogadanja($adresa)
+{
+    $adresa = trim($adresa ?? '');
+
+    return $adresa === '' ? null : $adresa;
+}
+
+// Provjera koju shema ne može napraviti (postoje li vrsta i grad, je li lokacija u tom gradu,
+// završetak nakon početka). Ključevi grešaka su nazivi polja API-ja.
+function api_provjeri_dogadanje($dogadanje)
+{
+    $greske = provjeri_dogadanje($dogadanje, 0);
+
+    $nazivi = [
+        'vrsta' => ['vrsta_id', 'Vrsta događanja ne postoji.'],
+        'grad_opcina' => ['grad_opcina_id', 'Grad ili općina ne postoji.'],
+        'lokacija' => ['lokacija_id', null],
+    ];
+    foreach ($nazivi as $obrazac => [$polje, $poruka]) {
+        if (isset($greske[$obrazac])) {
+            $greske[$polje] = $poruka ?? $greske[$obrazac];
+            unset($greske[$obrazac]);
+        }
+    }
+
+    if (count($greske) > 0) {
+        api_greska(400, 'Neispravan unos.', $greske);
+    }
+}
+
+// Događanje za izmjenu. Pravo imaju administrator i urednik (sva događanja), a nepostojeće daje 404.
+function api_dogadanje_za_izmjenu($id)
+{
+    api_zahtijevaj_ulogu(API_UREDNICI_DOGADANJA);
+    $dogadanje = dogadanje_po_id($id);
+
+    if ($dogadanje === null) {
+        api_greska(404, 'Događanje ne postoji.');
+    }
+
+    return $dogadanje;
+}
+
+// POST /v1/dogadanja — novo događanje (bez slike). Autor je prijavljeni korisnik.
+function api_dogadanje_dodaj()
+{
+    $korisnik = api_zahtijevaj_ulogu(API_UREDNICI_DOGADANJA);
+    $tijelo = api_tijelo('dogadanje-novo');
+
+    $dogadanje = [
+        'vrsta_id' => $tijelo['vrsta_id'],
+        'grad_opcina_id' => $tijelo['grad_opcina_id'],
+        'lokacija_id' => $tijelo['lokacija_id'] ?? null,
+        'slika_id' => null,
+        'naziv' => trim($tijelo['naziv']),
+        'opis' => trim($tijelo['opis']),
+        'adresa' => api_adresa_dogadanja($tijelo['adresa'] ?? null),
+        'pocetak' => api_datum_vrijeme_u_bazu($tijelo['pocetak']),
+        'zavrsetak' => api_datum_vrijeme_u_bazu($tijelo['zavrsetak'] ?? null),
+        'cijena' => isset($tijelo['cijena']) ? round((float) $tijelo['cijena'], 2) : null,
+        'na_otvorenom' => !empty($tijelo['na_otvorenom']) ? 1 : 0,
+        'objavljeno' => !empty($tijelo['objavljeno']) ? 1 : 0,
+        'istaknuto' => !empty($tijelo['istaknuto']) ? 1 : 0,
+    ];
+    api_provjeri_dogadanje($dogadanje);
+
+    $id = dogadanje_dodaj($dogadanje, $korisnik['id']);
+
+    header('Location: ' . api_adresa('api.php/v1/dogadanja/' . $id));
+    api_odgovor(api_dogadanje(dogadanje_po_id($id), true, true), 201);
+}
+
+// PATCH /v1/dogadanja/{id} — mijenjaju se samo poslana polja. Slika ostaje kakva jest.
+// Uz promjenu grada/općine treba promijeniti i lokaciju (ili je ukloniti s null), jer lokacija mora biti u tom gradu.
+function api_dogadanje_izmijeni($id)
+{
+    $postojece = api_dogadanje_za_izmjenu($id);
+    $tijelo = api_tijelo('dogadanje-izmjena');
+
+    // Polje iz tijela ako je poslano (i kad je null), inače postojeća vrijednost
+    $polje = fn ($kljuc, $pretvori = null) => array_key_exists($kljuc, $tijelo)
+        ? ($pretvori === null ? $tijelo[$kljuc] : $pretvori($tijelo[$kljuc]))
+        : $postojece[$kljuc];
+
+    $dogadanje = [
+        'vrsta_id' => $polje('vrsta_id'),
+        'grad_opcina_id' => $polje('grad_opcina_id'),
+        'lokacija_id' => $polje('lokacija_id'),
+        'slika_id' => $postojece['slika_id'],
+        'naziv' => $polje('naziv', 'trim'),
+        'opis' => $polje('opis', 'trim'),
+        'adresa' => $polje('adresa', 'api_adresa_dogadanja'),
+        'pocetak' => $polje('pocetak', 'api_datum_vrijeme_u_bazu'),
+        'zavrsetak' => $polje('zavrsetak', 'api_datum_vrijeme_u_bazu'),
+        'cijena' => $polje('cijena', fn ($cijena) => $cijena === null ? null : round((float) $cijena, 2)),
+        'na_otvorenom' => (int) $polje('na_otvorenom'),
+        'objavljeno' => (int) $polje('objavljeno'),
+        'istaknuto' => (int) $polje('istaknuto'),
+    ];
+    api_provjeri_dogadanje($dogadanje);
+
+    dogadanje_uredi($id, $dogadanje);
+
+    api_odgovor(api_dogadanje(dogadanje_po_id($id), true, true));
+}
+
+// DELETE /v1/dogadanja/{id} — briše događanje i njegovu sliku (i stavke planova s tim događanjem)
+function api_dogadanje_obrisi($id)
+{
+    $dogadanje = api_dogadanje_za_izmjenu($id);
+
+    obrisi_dogadanje_sa_slikom($dogadanje);
+
+    api_bez_sadrzaja();
+}

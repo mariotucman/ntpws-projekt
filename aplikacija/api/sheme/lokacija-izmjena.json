@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://mjestopis.test/api/sheme/lokacija-izmjena.json",
+    "title": "Izmjena lokacije",
+    "description": "Tijelo zahtjeva PATCH /v1/lokacije/{id}. Šalju se samo polja koja se mijenjaju (koordinate zajedno), a pravila za svako polje ista su kao kod nove lokacije. radno_vrijeme se uvijek šalje cijelo.",
+    "type": "object",
+    "minProperties": 1,
+    "additionalProperties": false,
+    "dependentRequired": {
+        "lat": ["lng"],
+        "lng": ["lat"]
+    },
+    "properties": {
+        "naziv": { "$ref": "lokacija-nova.json#/properties/naziv" },
+        "vrsta_id": { "$ref": "lokacija-nova.json#/properties/vrsta_id" },
+        "grad_opcina_id": { "$ref": "lokacija-nova.json#/properties/grad_opcina_id" },
+        "opis": { "$ref": "lokacija-nova.json#/properties/opis" },
+        "adresa": { "$ref": "lokacija-nova.json#/properties/adresa" },
+        "lat": { "$ref": "lokacija-nova.json#/properties/lat" },
+        "lng": { "$ref": "lokacija-nova.json#/properties/lng" },
+        "radno_vrijeme": { "$ref": "lokacija-nova.json#/properties/radno_vrijeme" },
+        "objavljeno": { "$ref": "lokacija-nova.json#/properties/objavljeno" },
+        "istaknuto": { "$ref": "lokacija-nova.json#/properties/istaknuto" }
+    }
+}

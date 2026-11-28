@@ -496,6 +496,33 @@ function stranica_admin_lokacija()
     ]);
 }
 
+// Briše lokaciju i njezine fotografije (koristi ga i API)
+function obrisi_lokaciju_s_fotografijama($lokacija)
+{
+    $fotografije = fotografije_lokacije($lokacija['id']);
+
+    // Lokacija i podaci o njezinim slikama brišu se zajedno ili se ne briše ništa
+    mysqli_begin_transaction(db());
+
+    try {
+        foreach ($fotografije as $fotografija) {
+            slika_obrisi($fotografija['id']);
+        }
+
+        lokacija_obrisi($lokacija['id']);
+
+        mysqli_commit(db());
+    } catch (Throwable $greska) {
+        mysqli_rollback(db());
+        throw $greska;
+    }
+
+    // Datoteke slika brišu se tek kad je brisanje u bazi uspjelo
+    foreach ($fotografije as $fotografija) {
+        obrisi_datoteku_slike($fotografija['datoteka']);
+    }
+}
+
 // Brisanje lokacije uz potvrdu, zajedno s njezinim fotografijama
 function stranica_admin_lokacija_obrisi()
 {
@@ -511,26 +538,7 @@ function stranica_admin_lokacija_obrisi()
     $fotografije = fotografije_lokacije($lokacija['id']);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        // Lokacija i podaci o njezinim slikama brišu se zajedno ili se ne briše ništa
-        mysqli_begin_transaction(db());
-
-        try {
-            foreach ($fotografije as $fotografija) {
-                slika_obrisi($fotografija['id']);
-            }
-
-            lokacija_obrisi($lokacija['id']);
-
-            mysqli_commit(db());
-        } catch (Throwable $greska) {
-            mysqli_rollback(db());
-            throw $greska;
-        }
-
-        // Datoteke slika brišu se tek kad je brisanje u bazi uspjelo
-        foreach ($fotografije as $fotografija) {
-            obrisi_datoteku_slike($fotografija['datoteka']);
-        }
+        obrisi_lokaciju_s_fotografijama($lokacija);
 
         postavi_poruku('uspjeh', 'Lokacija „' . $lokacija['naziv'] . '” je obrisana.');
         preusmjeri('index.php?stranica=admin-lokacije');

@@ -1,0 +1,73 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://mjestopis.test/api/sheme/dogadanje-novo.json",
+    "title": "Novo događanje",
+    "description": "Tijelo zahtjeva POST /v1/dogadanja. Slika događanja nije dio API-ja.",
+    "type": "object",
+    "required": ["naziv", "vrsta_id", "grad_opcina_id", "opis", "pocetak"],
+    "additionalProperties": false,
+    "properties": {
+        "naziv": {
+            "description": "Naziv događanja",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "\\S"
+        },
+        "vrsta_id": {
+            "description": "Id vrste iz GET /v1/vrste-dogadanja",
+            "type": "integer",
+            "minimum": 1
+        },
+        "grad_opcina_id": {
+            "description": "Id grada ili općine iz GET /v1/gradovi-opcine",
+            "type": "integer",
+            "minimum": 1
+        },
+        "lokacija_id": {
+            "description": "Id lokacije iz GET /v1/lokacije, u istom gradu/općini; null ili bez polja znači bez lokacije",
+            "type": ["integer", "null"],
+            "minimum": 1
+        },
+        "adresa": {
+            "description": "Adresa ili opis mjesta, npr. „Trg bana Josipa Jelačića”",
+            "type": ["string", "null"],
+            "maxLength": 200
+        },
+        "opis": {
+            "description": "Opis događanja (običan tekst)",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "\\S"
+        },
+        "pocetak": {
+            "description": "Datum i vrijeme početka (RFC 3339), npr. 2026-12-18T19:30:00+01:00",
+            "type": "string",
+            "format": "date-time"
+        },
+        "zavrsetak": {
+            "description": "Datum i vrijeme završetka, ne prije početka; null ili bez polja znači jednodnevno događanje bez završetka",
+            "type": ["string", "null"],
+            "format": "date-time"
+        },
+        "cijena": {
+            "description": "Cijena ulaznice u eurima (do dvije decimale); null ili bez polja znači besplatan ulaz",
+            "type": ["number", "null"],
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+        },
+        "na_otvorenom": {
+            "description": "Na otvorenom (detalj tada prikazuje prognozu); bez polja false",
+            "type": "boolean"
+        },
+        "objavljeno": {
+            "description": "Javno vidljivo; bez polja događanje je skriveno",
+            "type": "boolean"
+        },
+        "istaknuto": {
+            "description": "Prikazuje se na početnoj stranici; bez polja nije istaknuto",
+            "type": "boolean"
+        }
+    }
+}

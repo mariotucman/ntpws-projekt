@@ -41,16 +41,22 @@ function greske_sheme($greska, &$greske)
     $polje = count($putanja) > 0 ? implode('.', $putanja) : 'tijelo';
     $argumenti = $greska->args();
 
-    // Obavezna i nedopuštena polja prijavljuju se na samom polju, a ne na cijelom tijelu
+    // Obavezna i nedopuštena polja prijavljuju se na samom polju (npr. radno_vrijeme.pet), a ne na objektu u kojem jesu
+    $u_objektu = fn ($ime) => implode('.', [...$putanja, $ime]);
+
     if ($greska->keyword() === 'required') {
         foreach ($argumenti['missing'] as $nedostaje) {
-            $greske[$nedostaje] ??= 'Obavezno polje.';
+            $greske[$u_objektu($nedostaje)] ??= 'Obavezno polje.';
         }
+        return;
+    }
+    if ($greska->keyword() === 'dependentRequired') {
+        $greske[$u_objektu($argumenti['missing'])] ??= 'Obavezno uz polje ' . $argumenti['property'] . '.';
         return;
     }
     if ($greska->keyword() === 'additionalProperties') {
         foreach ($argumenti['properties'] as $visak) {
-            $greske[$visak] ??= 'Polje nije dopušteno.';
+            $greske[$u_objektu($visak)] ??= 'Polje nije dopušteno.';
         }
         return;
     }
@@ -62,6 +68,12 @@ function greske_sheme($greska, &$greske)
 
     $greske[$polje] ??= poruka_sheme($greska->keyword(), $argumenti);
 }
+
+// Poruke za pattern koji se koriste u shemama
+const PORUKE_UZORAKA = [
+    '\S' => 'Ne smije biti prazno.',
+    '^([01]\d|2[0-3]):[0-5]\d$' => 'Mora biti vrijeme u obliku SS:MM, npr. 09:30.',
+];
 
 // Poruka na hrvatskom za ključnu riječ sheme koja nije zadovoljena
 function poruka_sheme($kljucna_rijec, $argumenti)
@@ -78,9 +90,17 @@ function poruka_sheme($kljucna_rijec, $argumenti)
         case 'maxLength':
             return 'Najviše ' . $argumenti['max'] . ' znakova.';
         case 'pattern':
-            return 'Ne smije biti prazno.';
+            return PORUKE_UZORAKA[$argumenti['pattern']] ?? 'Neispravan oblik.';
         case 'minimum':
             return 'Najmanje ' . $argumenti['min'] . '.';
+        case 'exclusiveMinimum':
+            return 'Mora biti veće od ' . $argumenti['min'] . '.';
+        case 'maximum':
+            return 'Najviše ' . $argumenti['max'] . '.';
+        case 'minItems':
+            return 'Mora imati najmanje ' . $argumenti['min'] . ' vrijednosti.';
+        case 'maxItems':
+            return 'Smije imati najviše ' . $argumenti['max'] . ' vrijednosti.';
         case 'enum':
             return 'Dopuštene vrijednosti: ' . implode(', ', $argumenti['enum']) . '.';
         case 'format':

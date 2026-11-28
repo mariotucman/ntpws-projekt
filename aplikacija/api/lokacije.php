@@ -143,3 +143,155 @@ function api_lokacija_detalj($id)
 
     api_odgovor(api_lokacija($lokacija, true, true));
 }
+
+// Radno vrijeme iz API-ja (već provjereno shemom) u obliku polja obrasca,
+// da ga provjeri i pretvori u JSON za bazu isti radno_vrijeme_u_json() kao u administraciji
+function api_radno_vrijeme_za_provjeru($radno_vrijeme)
+{
+    $obrazac = ['ima' => $radno_vrijeme !== null, 'dani' => [], 'napomena' => trim($radno_vrijeme['napomena'] ?? '')];
+
+    foreach (array_keys(DANI_U_TJEDNU) as $dan) {
+        $vrijeme = $radno_vrijeme[$dan] ?? null;
+        $obrazac['dani'][$dan] = $vrijeme === null ? ['', '', true] : [$vrijeme[0], $vrijeme[1], false];
+    }
+
+    return $obrazac;
+}
+
+// Radno vrijeme za bazu (JSON ili null). Greške se dodaju u $greske pod radno_vrijeme.<dan>.
+function api_radno_vrijeme_u_json($radno_vrijeme, &$greske)
+{
+    [$json, $greske_dana] = radno_vrijeme_u_json(api_radno_vrijeme_za_provjeru($radno_vrijeme));
+
+    foreach ($greske_dana as $dan => $poruka) {
+        $greske['radno_vrijeme.' . $dan] = $poruka;
+    }
+
+    return $json;
+}
+
+// Provjera koju shema ne može napraviti (postoje li vrsta i grad, je li naziv zauzet u gradu).
+// $greske već mogu imati greške radnog vremena. Ključevi grešaka su nazivi polja API-ja.
+function api_provjeri_lokaciju($lokacija, $osim_id, $greske)
+{
+    $greske += provjeri_lokaciju($lokacija, 0, $osim_id);
+
+    $nazivi = [
+        'vrsta' => ['vrsta_id', 'Vrsta lokacije ne postoji.'],
+        'grad_opcina' => ['grad_opcina_id', 'Grad ili općina ne postoji.'],
+        'koordinate' => ['lat', null],
+    ];
+    foreach ($nazivi as $obrazac => [$polje, $poruka]) {
+        if (isset($greske[$obrazac])) {
+            $greske[$polje] = $poruka ?? $greske[$obrazac];
+            unset($greske[$obrazac]);
+        }
+    }
+
+    if (count($greske) > 0) {
+        api_greska(400, 'Neispravan unos.', $greske);
+    }
+}
+
+// Adresa iz tijela: prazna ili null znači bez adrese
+function api_adresa_lokacije($adresa)
+{
+    $adresa = trim($adresa ?? '');
+
+    return $adresa === '' ? null : $adresa;
+}
+
+// Koordinate iz tijela. Bez njih (null) lokacija dobiva koordinate sjedišta grada/općine, kao u obrascu.
+function api_koordinate_lokacije($lat, $lng, $grad_opcina_id)
+{
+    if ($lat === null) {
+        $grad_opcina = grad_opcina_po_id($grad_opcina_id);
+        return [(float) $grad_opcina['lat'], (float) $grad_opcina['lng']];
+    }
+
+    return [round((float) $lat, 6), round((float) $lng, 6)];
+}
+
+// Lokacija za izmjenu. Pravo imaju administrator i urednik (sve lokacije), a nepostojeća daje 404.
+function api_lokacija_za_izmjenu($id)
+{
+    api_zahtijevaj_ulogu(API_UREDNICI_LOKACIJA);
+    $lokacija = lokacija_po_id($id);
+
+    if ($lokacija === null) {
+        api_greska(404, 'Lokacija ne postoji.');
+    }
+
+    return $lokacija;
+}
+
+// POST /v1/lokacije — nova lokacija (bez fotografija). Autor je prijavljeni korisnik.
+function api_lokacija_dodaj()
+{
+    $korisnik = api_zahtijevaj_ulogu(API_UREDNICI_LOKACIJA);
+    $tijelo = api_tijelo('lokacija-nova');
+
+    $greske = [];
+    $lokacija = [
+        'vrsta_id' => $tijelo['vrsta_id'],
+        'grad_opcina_id' => $tijelo['grad_opcina_id'],
+        'naziv' => trim($tijelo['naziv']),
+        'opis' => trim($tijelo['opis']),
+        'adresa' => api_adresa_lokacije($tijelo['adresa'] ?? null),
+        'lat' => null,
+        'lng' => null,
+        'radno_vrijeme' => api_radno_vrijeme_u_json($tijelo['radno_vrijeme'] ?? null, $greske),
+        'objavljeno' => !empty($tijelo['objavljeno']) ? 1 : 0,
+        'istaknuto' => !empty($tijelo['istaknuto']) ? 1 : 0,
+    ];
+    api_provjeri_lokaciju($lokacija, 0, $greske);
+
+    [$lokacija['lat'], $lokacija['lng']] = api_koordinate_lokacije($tijelo['lat'] ?? null, $tijelo['lng'] ?? null, $lokacija['grad_opcina_id']);
+    $id = lokacija_dodaj($lokacija, $korisnik['id']);
+
+    header('Location: ' . api_adresa('api.php/v1/lokacije/' . $id));
+    api_odgovor(api_lokacija(lokacija_po_id($id), true, true), 201);
+}
+
+// PATCH /v1/lokacije/{id} — mijenjaju se samo poslana polja. Fotografije ostaju kakve jesu.
+function api_lokacija_izmijeni($id)
+{
+    $postojeca = api_lokacija_za_izmjenu($id);
+    $tijelo = api_tijelo('lokacija-izmjena');
+
+    $greske = [];
+    $lokacija = [
+        'vrsta_id' => $tijelo['vrsta_id'] ?? $postojeca['vrsta_id'],
+        'grad_opcina_id' => $tijelo['grad_opcina_id'] ?? $postojeca['grad_opcina_id'],
+        'naziv' => isset($tijelo['naziv']) ? trim($tijelo['naziv']) : $postojeca['naziv'],
+        'opis' => isset($tijelo['opis']) ? trim($tijelo['opis']) : $postojeca['opis'],
+        'adresa' => array_key_exists('adresa', $tijelo) ? api_adresa_lokacije($tijelo['adresa']) : $postojeca['adresa'],
+        'lat' => (float) $postojeca['lat'],
+        'lng' => (float) $postojeca['lng'],
+        'radno_vrijeme' => array_key_exists('radno_vrijeme', $tijelo)
+            ? api_radno_vrijeme_u_json($tijelo['radno_vrijeme'], $greske) : $postojeca['radno_vrijeme'],
+        'objavljeno' => isset($tijelo['objavljeno']) ? (int) $tijelo['objavljeno'] : (int) $postojeca['objavljeno'],
+        'istaknuto' => isset($tijelo['istaknuto']) ? (int) $tijelo['istaknuto'] : (int) $postojeca['istaknuto'],
+    ];
+    api_provjeri_lokaciju($lokacija, $id, $greske);
+
+    // Koordinate se šalju zajedno (shema). Bez njih ostaju postojeće, a null znači sjedište grada/općine.
+    if (array_key_exists('lat', $tijelo)) {
+        [$lokacija['lat'], $lokacija['lng']] = api_koordinate_lokacije($tijelo['lat'], $tijelo['lng'], $lokacija['grad_opcina_id']);
+    }
+
+    lokacija_uredi($id, $lokacija);
+
+    api_odgovor(api_lokacija(lokacija_po_id($id), true, true));
+}
+
+// DELETE /v1/lokacije/{id} — briše lokaciju s fotografijama i recenzijama.
+// Događanjima na toj lokaciji lokacija se samo uklanja (ostaju grad i adresa).
+function api_lokacija_obrisi($id)
+{
+    $lokacija = api_lokacija_za_izmjenu($id);
+
+    obrisi_lokaciju_s_fotografijama($lokacija);
+
+    api_bez_sadrzaja();
+}

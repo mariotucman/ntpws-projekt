@@ -1,0 +1,101 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://mjestopis.test/api/sheme/lokacija-nova.json",
+    "title": "Nova lokacija",
+    "description": "Tijelo zahtjeva POST /v1/lokacije. Fotografije lokacije nisu dio API-ja.",
+    "type": "object",
+    "required": ["naziv", "vrsta_id", "grad_opcina_id", "opis"],
+    "additionalProperties": false,
+    "dependentRequired": {
+        "lat": ["lng"],
+        "lng": ["lat"]
+    },
+    "properties": {
+        "naziv": {
+            "description": "Naziv lokacije, jedinstven unutar grada/općine",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "\\S"
+        },
+        "vrsta_id": {
+            "description": "Id vrste iz GET /v1/vrste-lokacija",
+            "type": "integer",
+            "minimum": 1
+        },
+        "grad_opcina_id": {
+            "description": "Id grada ili općine iz GET /v1/gradovi-opcine",
+            "type": "integer",
+            "minimum": 1
+        },
+        "opis": {
+            "description": "Opis lokacije (običan tekst)",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "\\S"
+        },
+        "adresa": {
+            "description": "Adresa ili opis mjesta; null ili bez polja znači bez adrese",
+            "type": ["string", "null"],
+            "maxLength": 200
+        },
+        "lat": {
+            "description": "Zemljopisna širina unutar Hrvatske. Šalje se zajedno s lng; bez oba polja (ili s null) uzimaju se koordinate sjedišta grada/općine.",
+            "type": ["number", "null"],
+            "minimum": 42.3,
+            "maximum": 46.6
+        },
+        "lng": {
+            "description": "Zemljopisna dužina unutar Hrvatske. Šalje se zajedno s lat.",
+            "type": ["number", "null"],
+            "minimum": 13.4,
+            "maximum": 19.5
+        },
+        "radno_vrijeme": { "$ref": "#/$defs/radno_vrijeme" },
+        "objavljeno": {
+            "description": "Javno vidljiva; bez polja lokacija je skrivena",
+            "type": "boolean"
+        },
+        "istaknuto": {
+            "description": "Prikazuje se na početnoj stranici; bez polja nije istaknuta",
+            "type": "boolean"
+        }
+    },
+    "$defs": {
+        "radno_vrijeme": {
+            "description": "Radno vrijeme po danima; null ili bez polja znači da je lokacija uvijek otvorena (npr. plaža)",
+            "type": ["object", "null"],
+            "required": ["pon", "uto", "sri", "cet", "pet", "sub", "ned"],
+            "additionalProperties": false,
+            "properties": {
+                "pon": { "$ref": "#/$defs/dan" },
+                "uto": { "$ref": "#/$defs/dan" },
+                "sri": { "$ref": "#/$defs/dan" },
+                "cet": { "$ref": "#/$defs/dan" },
+                "pet": { "$ref": "#/$defs/dan" },
+                "sub": { "$ref": "#/$defs/dan" },
+                "ned": { "$ref": "#/$defs/dan" },
+                "napomena": {
+                    "description": "Npr. „Ljeti do 20 h”",
+                    "type": "string",
+                    "maxLength": 200
+                }
+            }
+        },
+        "dan": {
+            "description": "[otvaranje, zatvaranje], npr. [\"09:00\", \"17:00\"]; null znači da je taj dan zatvoreno",
+            "type": ["array", "null"],
+            "prefixItems": [
+                { "$ref": "#/$defs/vrijeme" },
+                { "$ref": "#/$defs/vrijeme" }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+        },
+        "vrijeme": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        }
+    }
+}
