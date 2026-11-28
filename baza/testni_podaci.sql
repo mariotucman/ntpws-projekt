@@ -1,22 +1,22 @@
 -- Mjestopis - testni podaci za demonstraciju
--- Svi podaci su izmišljeni. Svi testni računi imaju lozinku: Mjestopis123!
+-- Svi podaci su izmišljeni. Svi testni računi imaju istu lozinku.
 
 USE mjestopis;
 
 SET NAMES utf8mb4;
 
 INSERT INTO korisnici (id, uloga_id, ime, email, lozinka_hash, aktivan) VALUES
-(1, 3, 'Ana Administrator', 'admin@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(2, 2, 'Ivan Urednik', 'urednik1@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(3, 2, 'Petra Urednica', 'urednik2@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(4, 1, 'Marko Turist', 'korisnik@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(5, 1, 'Lea Neaktivna', 'neaktivan@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 0),
-(6, 1, 'Luka Babić', 'korisnik2@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(7, 1, 'Maja Kovačević', 'korisnik3@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(8, 1, 'Tomislav Marić', 'korisnik4@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(9, 1, 'Iva Novak', 'korisnik5@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(10, 1, 'Josip Jurić', 'korisnik6@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1),
-(11, 1, 'Ema Vuković', 'korisnik7@mjestopis.test', '$2y$12$hhjGSyQei1smg42U8QyckuSt6EJ2nv.w.rjoqRAmaiuB.uLugREWi', 1);
+(1, 3, 'Ana Administrator', 'admin@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(2, 2, 'Ivan Urednik', 'urednik1@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(3, 2, 'Petra Urednica', 'urednik2@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(4, 1, 'Marko Turist', 'korisnik@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(5, 1, 'Lea Neaktivna', 'neaktivan@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 0),
+(6, 1, 'Luka Babić', 'korisnik2@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(7, 1, 'Maja Kovačević', 'korisnik3@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(8, 1, 'Tomislav Marić', 'korisnik4@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(9, 1, 'Iva Novak', 'korisnik5@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(10, 1, 'Josip Jurić', 'korisnik6@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1),
+(11, 1, 'Ema Vuković', 'korisnik7@mjestopis.test', '$2y$12$PCq6Y1nXkZ9V.1WeCZBuW.1tUEXscLfT1omXSn4xo6j8aDPORjtG.', 1);
 
 INSERT INTO kategorije (id, naziv) VALUES
 (1, 'Turizam'),
