@@ -1,5 +1,5 @@
 <?php
-// Ulaz vlastitog REST API-ja. Adrese su oblika api.php/v1/<resurs>[/<id>].
+// Ulaz vlastitog REST API-ja. Adrese su oblika api.php/v1/<resurs>[/<id>[/<podresurs>]].
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../aplikacija/greske.php';
@@ -16,6 +16,7 @@ require __DIR__ . '/../aplikacija/podaci/vijesti.php';
 require __DIR__ . '/../aplikacija/podaci/podrucja.php';
 require __DIR__ . '/../aplikacija/podaci/slike.php';
 require __DIR__ . '/../aplikacija/podaci/lokacije.php';
+require __DIR__ . '/../aplikacija/podaci/recenzije.php';
 require __DIR__ . '/../aplikacija/podaci/dogadanja.php';
 // Provjera i brisanje vijesti zajednički su s administracijom (provjeri_vijest(), obrisi_vijest_sa_slikom())
 require __DIR__ . '/../aplikacija/stranice/administracija.php';
@@ -38,7 +39,12 @@ $rute = [
     'gradovi-opcine' => ['GET' => 'api_gradovi_opcine_popis'],
     'kategorije' => ['GET' => 'api_kategorije_popis'],
     'vrste-lokacija' => ['GET' => 'api_vrste_lokacija_popis'],
+    'lokacije' => ['GET' => 'api_lokacije_popis'],
+    'lokacije/id' => ['GET' => 'api_lokacija_detalj'],
+    'lokacije/id/recenzije' => ['GET' => 'api_recenzije_lokacije'],
     'vrste-dogadanja' => ['GET' => 'api_vrste_dogadanja_popis'],
+    'dogadanja' => ['GET' => 'api_dogadanja_popis'],
+    'dogadanja/id' => ['GET' => 'api_dogadanje_detalj'],
     'vijesti' => ['GET' => 'api_vijesti_popis', 'POST' => 'api_vijest_dodaj'],
     'vijesti/id' => ['GET' => 'api_vijest_detalj', 'PATCH' => 'api_vijest_izmijeni', 'DELETE' => 'api_vijest_obrisi'],
 ];

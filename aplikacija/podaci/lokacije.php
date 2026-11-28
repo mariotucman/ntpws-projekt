@@ -147,7 +147,8 @@ function lokacije_javne($filtar = [], $koliko = 10, $preskoci = 0)
     $parametri[] = (int) $preskoci;
 
     return db_svi_retci(
-        "SELECT l.id, l.naziv, l.opis, v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija,
+        "SELECT l.id, l.naziv, l.opis, l.vrsta_id, l.grad_opcina_id, g.zupanija_id,
+                v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija,
                 (SELECT f.slika_id FROM fotografije_lokacija f WHERE f.lokacija_id = l.id
                  ORDER BY f.redoslijed, f.slika_id LIMIT 1) AS slika_id,
                 r.prosjek, COALESCE(r.broj, 0) AS broj_recenzija
@@ -172,7 +173,7 @@ function lokacije_javne($filtar = [], $koliko = 10, $preskoci = 0)
 function lokacija_javna_po_id($id)
 {
     return db_jedan_redak(
-        'SELECT l.id, l.naziv, l.opis, l.adresa, l.lat, l.lng, l.radno_vrijeme, l.grad_opcina_id,
+        'SELECT l.id, l.naziv, l.opis, l.adresa, l.lat, l.lng, l.radno_vrijeme, l.grad_opcina_id, l.vrsta_id, g.zupanija_id,
                 v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija
          FROM lokacije l
          JOIN vrste_lokacija v ON v.id = l.vrsta_id
@@ -262,9 +263,12 @@ function lokacija_po_id($id)
 {
     return db_jedan_redak(
         'SELECT l.id, l.vrsta_id, l.grad_opcina_id, g.zupanija_id, l.autor_id, l.naziv, l.opis, l.adresa, l.lat, l.lng,
-                l.radno_vrijeme, l.objavljeno, l.istaknuto, l.kreirano, l.azurirano, a.ime AS autor
+                l.radno_vrijeme, l.objavljeno, l.istaknuto, l.kreirano, l.azurirano, a.ime AS autor,
+                v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija
          FROM lokacije l
+         JOIN vrste_lokacija v ON v.id = l.vrsta_id
          JOIN gradovi_opcine g ON g.id = l.grad_opcina_id
+         JOIN zupanije z ON z.id = g.zupanija_id
          JOIN korisnici a ON a.id = l.autor_id
          WHERE l.id = ?',
         [(int) $id]

@@ -74,10 +74,13 @@ function dogadanja_javna($filtar, $koliko, $preskoci)
     return db_svi_retci(
         "SELECT d.id, d.naziv, d.pocetak, d.zavrsetak, d.cijena, d.adresa, d.na_otvorenom, d.slika_id,
                 GREATEST(DATE(d.pocetak), ?) AS dan,
-                v.naziv AS vrsta, g.naziv AS grad_opcina, l.naziv AS lokacija
+                d.vrsta_id, d.grad_opcina_id, g.zupanija_id, d.lokacija_id,
+                v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija,
+                l.naziv AS lokacija, l.objavljeno AS lokacija_objavljena
          FROM dogadanja d
          JOIN vrste_dogadanja v ON v.id = d.vrsta_id
          JOIN gradovi_opcine g ON g.id = d.grad_opcina_id
+         JOIN zupanije z ON z.id = g.zupanija_id
          LEFT JOIN lokacije l ON l.id = d.lokacija_id
          WHERE $uvjeti
          ORDER BY dan, TIME(d.pocetak), d.naziv, d.id
@@ -92,7 +95,7 @@ function dogadanje_javno_po_id($id)
 {
     return db_jedan_redak(
         'SELECT d.id, d.naziv, d.opis, d.adresa, d.pocetak, d.zavrsetak, d.cijena, d.na_otvorenom, d.slika_id, d.lokacija_id,
-                d.grad_opcina_id, v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija,
+                d.grad_opcina_id, d.vrsta_id, g.zupanija_id, v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija,
                 l.naziv AS lokacija, l.objavljeno AS lokacija_objavljena
          FROM dogadanja d
          JOIN vrste_dogadanja v ON v.id = d.vrsta_id
@@ -218,10 +221,14 @@ function dogadanje_po_id($id)
     return db_jedan_redak(
         'SELECT d.id, d.vrsta_id, d.grad_opcina_id, g.zupanija_id, d.lokacija_id, d.autor_id, d.slika_id, d.naziv, d.opis,
                 d.adresa, d.pocetak, d.zavrsetak, d.cijena, d.na_otvorenom, d.objavljeno, d.istaknuto, d.kreirano, d.azurirano,
-                a.ime AS autor
+                a.ime AS autor, v.naziv AS vrsta, g.naziv AS grad_opcina, z.naziv AS zupanija,
+                l.naziv AS lokacija, l.objavljeno AS lokacija_objavljena
          FROM dogadanja d
+         JOIN vrste_dogadanja v ON v.id = d.vrsta_id
          JOIN gradovi_opcine g ON g.id = d.grad_opcina_id
+         JOIN zupanije z ON z.id = g.zupanija_id
          JOIN korisnici a ON a.id = d.autor_id
+         LEFT JOIN lokacije l ON l.id = d.lokacija_id
          WHERE d.id = ?',
         [(int) $id]
     );

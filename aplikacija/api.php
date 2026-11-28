@@ -187,6 +187,25 @@ function api_get_tekst($kljuc, &$greske, $najvise = 100)
     return $vrijednost;
 }
 
+// Datum iz adrese u obliku GGGG-MM-DD (npr. ?od=2026-12-01) ili null ako ga nema.
+// Neispravan ili nepostojeći datum (npr. 2026-02-31) dodaje poruku u $greske.
+function api_get_datum($kljuc, &$greske)
+{
+    if (!isset($_GET[$kljuc])) {
+        return null;
+    }
+
+    $vrijednost = $_GET[$kljuc];
+    $datum = is_string($vrijednost) ? date_create_from_format('!Y-m-d', $vrijednost) : false;
+
+    if ($datum === false || date_get_last_errors() !== false) {
+        $greske[$kljuc] = 'Mora biti datum u obliku GGGG-MM-DD, npr. 2026-12-01.';
+        return null;
+    }
+
+    return date_format($datum, 'Y-m-d');
+}
+
 // Straničenje popisa: ?stranica=2&po_stranici=10.
 // Vraća [stranica, po_stranici]. Stranica iza zadnje daje prazan popis.
 function api_stranicenje(&$greske, $zadano = 10, $najvise = 50)
@@ -228,18 +247,18 @@ function api_datum($vrijednost)
     return $vrijednost === null ? null : date(DATE_ATOM, strtotime($vrijednost));
 }
 
-// Rastavlja putanju iza api.php (npr. /v1/vijesti/5) na verziju, resurs i id.
-// Vraća null ako putanja nije tog oblika.
+// Rastavlja putanju iza api.php (npr. /v1/vijesti/5 ili /v1/lokacije/5/recenzije)
+// na verziju, resurs, id i podresurs. Vraća null ako putanja nije tog oblika.
 function api_putanja()
 {
     $dijelovi = explode('/', trim($_SERVER['PATH_INFO'] ?? '', '/'));
 
-    if (count($dijelovi) < 2 || count($dijelovi) > 3) {
+    if (count($dijelovi) < 2 || count($dijelovi) > 4) {
         return null;
     }
 
     $id = null;
-    if (count($dijelovi) === 3) {
+    if (count($dijelovi) >= 3) {
         // id je samo pozitivan cijeli broj
         if (!ctype_digit($dijelovi[2]) || (int) $dijelovi[2] < 1) {
             return null;
@@ -247,11 +266,11 @@ function api_putanja()
         $id = (int) $dijelovi[2];
     }
 
-    return ['verzija' => $dijelovi[0], 'resurs' => $dijelovi[1], 'id' => $id];
+    return ['verzija' => $dijelovi[0], 'resurs' => $dijelovi[1], 'id' => $id, 'podresurs' => $dijelovi[3] ?? null];
 }
 
 // Poziva funkciju za resurs i metodu.
-// $rute: 'resurs' (popis) ili 'resurs/id' (jedan zapis) => ['METODA' => 'ime_funkcije'].
+// $rute: 'resurs' (popis), 'resurs/id' (jedan zapis) ili 'resurs/id/podresurs' => ['METODA' => 'ime_funkcije'].
 function api_usmjeri($rute)
 {
     $putanja = api_putanja();
@@ -260,7 +279,13 @@ function api_usmjeri($rute)
         api_greska(404, 'Tražena adresa ne postoji.');
     }
 
-    $kljuc = $putanja['resurs'] . ($putanja['id'] === null ? '' : '/id');
+    $kljuc = $putanja['resurs'];
+    if ($putanja['id'] !== null) {
+        $kljuc .= '/id';
+    }
+    if ($putanja['podresurs'] !== null) {
+        $kljuc .= '/' . $putanja['podresurs'];
+    }
     if (!isset($rute[$kljuc])) {
         api_greska(404, 'Tražena adresa ne postoji.');
     }
