@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('početna stranica se otvara', async ({ page }) => {
+test('Početna stranica se otvara', async ({ page }) => {
     const odgovor = await page.goto('index.php');
 
     expect(odgovor.status()).toBe(200);
