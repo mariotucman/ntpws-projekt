@@ -90,6 +90,9 @@ test.describe('API: nevaljani podaci', () => {
 
         const brisanje = await request.delete(`api.php/v1/vijesti/${podaci.id}`, { headers: urednik });
         expect(brisanje.status()).toBe(204);
+        // 204 nema tijelo, pa ni Content-Type
+        expect(await brisanje.text()).toBe('');
+        expect(brisanje.headers()['content-type']).toBeUndefined();
     });
 });
 

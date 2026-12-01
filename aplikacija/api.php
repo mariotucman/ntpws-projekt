@@ -18,10 +18,11 @@ function api_odgovor($podaci, $status = 200, $dodatno = [])
     api_ispisi(['podaci' => $podaci] + $dodatno, $status);
 }
 
-// Odgovor 204 nema tijelo, pa ni Content-Type
+// Odgovor 204 nema tijelo, pa ni Content-Type (PHP inače sam doda text/html)
 function api_bez_sadrzaja()
 {
     http_response_code(204);
+    ini_set('default_mimetype', '');
     exit;
 }
 
