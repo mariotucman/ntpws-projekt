@@ -250,17 +250,27 @@ curl "$API/vijesti?kategorija=2&po_stranici=2"
 {
     "podaci": [
         {
-            "id": 2,
-            "naslov": "Advent u Zagrebu otvara se krajem studenog",
-            "sazetak": "Klizalište, koncerti i kućice s hranom ponovno u središtu grada.",
-            "objavljeno_u": "2026-11-13T10:30:00+01:00",
+            "id": 13,
+            "naslov": "Božićni sajam u Varaždinu počinje 5. prosinca",
+            "sazetak": "Na glavnom trgu bit će šezdesetak štandova s rukotvorinama, licitarima i domaćim proizvodima.",
+            "objavljeno_u": "2026-12-01T08:00:00+01:00",
             "kategorija": {"id": 2, "naziv": "Kultura"},
-            "grad_opcina": {"id": 556, "naziv": "Zagreb"},
-            "zupanija": {"id": 21, "naziv": "Grad Zagreb"},
+            "grad_opcina": {"id": 142, "naziv": "Varaždin"},
+            "zupanija": {"id": 5, "naziv": "Varaždinska županija"},
+            "slika": "http://localhost:8080/img/vijest-zadana.jpg"
+        },
+        {
+            "id": 8,
+            "naslov": "Advent u Tvrđi otvoren uz veliki broj posjetitelja",
+            "sazetak": "Prvog vikenda osječku Tvrđu posjetilo je više od deset tisuća ljudi.",
+            "objavljeno_u": "2026-11-30T18:00:00+01:00",
+            "kategorija": {"id": 2, "naziv": "Kultura"},
+            "grad_opcina": {"id": 345, "naziv": "Osijek"},
+            "zupanija": {"id": 14, "naziv": "Osječko-baranjska županija"},
             "slika": "http://localhost:8080/img/vijest-zadana.jpg"
         }
     ],
-    "stranicenje": {"stranica": 1, "po_stranici": 2, "ukupno": 1, "broj_stranica": 1}
+    "stranicenje": {"stranica": 1, "po_stranici": 2, "ukupno": 3, "broj_stranica": 2}
 }
 ```
 
@@ -344,12 +354,12 @@ curl -X POST "$API/vijesti" -H "Authorization: Bearer $TOKEN" -H "Content-Type: 
 }
 ```
 
-`201 Created`, `Location: http://localhost:8080/api.php/v1/vijesti/8`
+`201 Created`, `Location: http://localhost:8080/api.php/v1/vijesti/14`
 
 ```json
 {
     "podaci": {
-        "id": 8,
+        "id": 14,
         "naslov": "Advent u Osijeku počinje 29. studenoga",
         "sazetak": "Kućice s hranom, klizalište i koncerti na Trgu Ante Starčevića do 6. siječnja.",
         "objavljeno_u": "2026-11-29T10:00:00+01:00",
@@ -446,7 +456,7 @@ Briše vijest i njezinu sliku.
 **Primjer:**
 
 ```sh
-curl -X DELETE "$API/vijesti/8" -H "Authorization: Bearer $TOKEN"
+curl -X DELETE "$API/vijesti/14" -H "Authorization: Bearer $TOKEN"
 ```
 
 `204 No Content`, bez tijela.

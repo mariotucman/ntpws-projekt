@@ -38,3 +38,6 @@ mysqli_multi_query($veza, $sql);
 while (mysqli_more_results($veza)) {
     mysqli_next_result($veza);
 }
+
+// Fotografije lokacija iz testnih podataka
+require __DIR__ . '/../baza/fotografije.php';

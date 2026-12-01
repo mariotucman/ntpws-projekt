@@ -96,9 +96,10 @@ Popis županija, gradova i općina preuzet je od Državnog zavoda za statistiku.
    mysql -u root -p < baza/shema.sql
    mysql -u root -p < baza/teritorij.sql
    mysql -u root -p < baza/testni_podaci.sql
+   php baza/fotografije.php
    ```
 
-   `testni_podaci.sql` puni bazu izmišljenim sadržajem i testnim računima (vidi [Testni računi](#testni-računi)).
+   `testni_podaci.sql` puni bazu izmišljenim sadržajem i testnim računima (vidi [Testni računi](#testni-računi)). `fotografije.php` kopira fotografije lokacija, vijesti i događanja iz `testni-podaci/fotografije/` u mapu `prijenosi/`, gdje ih aplikacija traži.
 
 3. **Konfiguracija.** Kopirati `aplikacija/konfiguracija-primjer.php` u `aplikacija/konfiguracija.php` i upisati podatke za spajanje na bazu. Datoteka `konfiguracija.php` nije u gitu jer sadrži lozinku.
 
@@ -123,7 +124,7 @@ Aplikacija u mapi `zapisi/` vodi log grešaka, a u mapi `prijenosi/` sprema slik
 ### Javna instalacija
 
 - U `konfiguracija.php` postaviti `HTTPS_ADRESA` (npr. `'https://mjestopis.hr'`). Svaki HTTP zahtjev tada se preusmjerava na HTTPS, a preglednik dobiva zaglavlje `Strict-Transport-Security`.
-- **Ne uvoziti `baza/testni_podaci.sql`.** Testni računi imaju lozinku koja je poznata izvan produkcije.
+- **Ne uvoziti `baza/testni_podaci.sql`** (ni pokretati `baza/fotografije.php`). Testni računi imaju lozinku koja je poznata izvan produkcije.
 - Bez testnih podataka nema ni administratora. Prvi administrator se registrira kroz aplikaciju, a zatim mu se uloga mijenja u bazi:
 
   ```sql
@@ -158,7 +159,7 @@ Svi računi iz `baza/testni_podaci.sql` imaju istu lozinku, koja nije u repozito
 | `scss/` | stilovi (BEM, nazivi klasa na hrvatskom) |
 | `baza/` | shema, teritorij i testni podaci |
 | `testovi/` | Playwright testovi |
-| `testni-podaci/` | neispravan odgovor Open-Meteo API-ja za testni način prognoze |
+| `testni-podaci/` | neispravan odgovor Open-Meteo API-ja za testni način prognoze i fotografije lokacija, vijesti i događanja za testne podatke (autori i licence su u `fotografije/README.md`) |
 | `dokumentacija/` | ER dijagram |
 
 Sve stranice prolaze kroz `javno/index.php`, a adrese su oblika `index.php?stranica=lokacija&id=5`. U `index.php` je popis dopuštenih stranica, a svaka nepoznata daje 404.
