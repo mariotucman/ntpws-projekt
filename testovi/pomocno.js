@@ -13,7 +13,8 @@ export const prijaviSe = async (page, email, lozinka = LOZINKA) => {
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Lozinka').fill(lozinka);
     await page.locator('.obrazac-kartica__gumb').click();
-    await expect(page.locator('.racun__korisnik')).toBeVisible();
+    // Ime prijavljenog korisnika je u zaglavlju (na mobitelu skriveno iza gumba izbornika pa se ne traži da bude vidljivo)
+    await expect(page.locator('.racun__korisnik')).toBeAttached();
 };
 
 // Prijava na API. Vraća zaglavlje koje se šalje uz zahtjeve.
